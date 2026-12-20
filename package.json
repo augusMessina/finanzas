@@ -1,0 +1,17 @@
+{
+  "name": "finanzas",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "cli": "pnpm --filter @finanzas/core cli",
+    "dev": "FINANZAS_DB=$PWD/data/finanzas.db FINANZAS_DEV_ENV_CREDENTIALS=1 pnpm --filter @finanzas/desktop dev",
+    "dev:fresh": "pnpm --filter @finanzas/desktop dev"
+  },
+  "license": "AGPL-3.0-only"
+}

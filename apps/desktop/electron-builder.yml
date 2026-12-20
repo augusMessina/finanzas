@@ -1,0 +1,110 @@
+# Packaging for Finanzas, built on GitHub Actions (.github/workflows/release.yml):
+#   Windows: NSIS installer (windows-latest)
+#   macOS:   dmg + zip for Apple Silicon and Intel, ad-hoc signed (macos-latest)
+#   Linux:   AppImage + deb (ubuntu-latest)
+appId: app.finanzas.desktop
+productName: Finanzas
+copyright: Copyright © Finanzas contributors
+
+directories:
+  output: release/${version}
+  buildResources: build
+
+# The main process is fully bundled by electron-vite; the only runtime module is better-sqlite3.
+files:
+  - out/**
+  - package.json
+  - "!**/*.map"
+  # better-sqlite3 ships prebuilt N-API binaries in prebuilds/; its C sources aren't needed.
+  - "!node_modules/better-sqlite3/{deps,src,build,binding.gyp}"
+  - "!node_modules/better-sqlite3/**/*.{md,gyp,c,cc,h}"
+  - "!node_modules/node-addon-api/**"
+  # Each platform section below keeps only its own prebuild (e.g. win32-x64.node). Not done here
+  # with ${platform}: that is the platform doing the build, not the one being built for.
+
+# Native .node files can't load from inside app.asar.
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**
+
+# Drizzle migrations, applied on start (see main/index.ts: resources/drizzle).
+extraResources:
+  - from: ../../packages/core/drizzle
+    to: drizzle
+
+# The N-API prebuild works in Electron as is: never compile native modules.
+npmRebuild: false
+buildDependenciesFromSource: false
+
+# finanzas:// brings the bank's authorization code back to the app.
+protocols:
+  - name: Finanzas
+    schemes: [finanzas]
+
+# The installed app is only the app: it can't be started as plain Node or with a debugger to
+# reach the saved credentials through it.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+
+win:
+  executableName: Finanzas
+  files: ["!node_modules/better-sqlite3/prebuilds/!(win32-${arch}).node"]
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+
+nsis:
+  # Per-user install in %LOCALAPPDATA%\Programs\Finanzas: no admin rights, no UAC prompt.
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Finanzas
+  # Data lives in %APPDATA%\Finanzas and must survive uninstall/upgrade.
+  deleteAppDataOnUninstall: false
+  artifactName: Finanzas-Setup-${version}.${ext}
+
+mac:
+  files: ["!node_modules/better-sqlite3/prebuilds/!(darwin-${arch}).node"]
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  icon: build/icon.png
+  category: public.app-category.finance
+  # No Apple Developer ID: ad-hoc signature ("-"). Apple Silicon refuses to run unsigned code,
+  # and an ad-hoc signed app opens after System Settings → Privacy & Security → Open Anyway.
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+  darkModeSupport: true
+  artifactName: Finanzas-${version}-mac-${arch}.${ext}
+
+dmg:
+  writeUpdateInfo: false
+
+linux:
+  # The .deb registers finanzas:// on install; the AppImage needs nothing installed.
+  # Building the .deb locally needs binutils (`sudo apt install binutils`).
+  target: [AppImage, deb]
+  files: ["!node_modules/better-sqlite3/prebuilds/!(linux-${arch}).node"]
+  executableName: finanzas
+  # WM_CLASS = desktop file name, so the dock shows the right icon for the running window.
+  syncDesktopName: true
+  icon: build/icon.png
+  category: Office
+  maintainer: Finanzas contributors
+  synopsis: Personal finance dashboard for your bank accounts
+  description: Downloads your bank transactions read-only through Enable Banking and keeps them on your computer, with categories, charts and exports.
+  artifactName: Finanzas-${version}-linux-${arch}.${ext}
+
+appImage:
+  # Without this, electron-builder adds --no-sandbox to the menu entry. The AppImage's own launcher
+  # still adds it on systems where the sandbox can't work.
+  executableArgs: []

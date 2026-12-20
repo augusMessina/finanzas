@@ -1,0 +1,18 @@
+{
+  "session_id": "5f1d6c1e-0000-4000-8000-000000000001",
+  "accounts": [
+    {
+      "uid": "acc-uid-1",
+      "identification_hash": "hash-caixa-main",
+      "identification_hashes": ["hash-caixa-main", "hash-caixa-main-alt"],
+      "account_id": { "iban": "ES12 2100 0000 0000 0000 0001" },
+      "name": "Cuenta Nómina",
+      "currency": "EUR",
+      "cash_account_type": "CACC",
+      "product": "CUENTA ESTRELLA"
+    }
+  ],
+  "aspsp": { "name": "CaixaBank", "country": "ES" },
+  "psu_type": "personal",
+  "access": { "valid_until": "2027-05-29T10:00:00.000000+00:00" }
+}

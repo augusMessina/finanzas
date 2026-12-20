@@ -1,0 +1,7 @@
+{
+  "name": "@finanzas/callback",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static OAuth redirect page for Enable Banking, deployed to Cloudflare Pages",
+  "license": "AGPL-3.0-only"
+}

@@ -1,0 +1,6 @@
+{
+  "balances": [
+    { "name": "Disponible", "balance_amount": { "currency": "EUR", "amount": "2132.64" }, "balance_type": "ITAV" },
+    { "name": "Saldo contable", "balance_amount": { "currency": "EUR", "amount": "2145.63" }, "balance_type": "CLBD", "reference_date": "2026-11-29" }
+  ]
+}

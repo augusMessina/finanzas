@@ -1,0 +1,20 @@
+node_modules/
+dist/
+out/
+.env
+.env.*
+!.env.example
+*.pem
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+packages/core/test/fixtures/recorded/
+.DS_Store
+
+# electron-builder output
+release/
+
+# Local Claude Code tooling (skills, settings): not part of the app
+.claude/

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Finanzas · Terms of use</title>
+  <style>
+    /* Finanzas tokens (same as the app); system font, nothing loaded from elsewhere. */
+    :root {
+      color-scheme: dark light;
+      --bg:#0D1220; --panel:#151B2B; --panel2:#1E2639; --line:#283149;
+      --text:#EDF0F7; --muted:#8E98AF; --accent:#7B93FF;
+      --ease-out:cubic-bezier(.23,1,.32,1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg:#F2F4F8; --panel:#FFFFFF; --panel2:#EDF0F5; --line:#DFE3EC; --text:#111726; --muted:#5A647B; --accent:#3D5AFE; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+    .page { max-width:680px; margin:0 auto; padding:28px 24px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:72px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-weight:800; font-size:17px; letter-spacing:-.02em; }
+    .brand svg { width:30px; height:30px; display:block; }
+    .other { color:var(--muted); font-size:14px; font-weight:700; text-decoration:none; padding:10px 4px; }
+    article { animation:rise .5s var(--ease-out) both; }
+    h1 { margin:0 0 28px; font-size:clamp(32px, 6vw, 44px); line-height:1.1; font-weight:800; letter-spacing:-.035em; }
+    p { margin:0 0 18px; max-width:600px; color:color-mix(in srgb, var(--text) 82%, var(--muted)); }
+    p:first-of-type { font-size:18px; color:var(--text); }
+    @media (hover:hover) and (pointer:fine) { .other:hover, .brand:hover { color:var(--text); } }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+    [hidden] { display:none !important; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+    @media (prefers-reduced-motion: reduce) { article { animation:none; } }
+  </style>
+</head>
+<body>
+<div class="page">
+<header><a class="brand" href="/"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="40" y="40" width="944" height="944" rx="230" fill="#3D5AFE"/><rect x="271" y="469" width="85" height="283" rx="42.5" fill="#fff"/><rect x="412" y="355" width="85" height="397" rx="42.5" fill="#fff"/><rect x="554" y="525" width="85" height="227" rx="42.5" fill="#fff"/><rect x="696" y="270" width="85" height="482" rx="42.5" fill="#fff"/></svg>Finanzas</a><a class="other" href="/privacy">Privacy</a></header>
+<article lang="en">
+  <h1>Terms of use</h1>
+  <p>Finanzas is free, open-source software, provided as is, without warranty of any kind.</p>
+  <p>You connect your own accounts with your own Enable Banking credentials, and you are responsible for them and for following Enable Banking’s terms. Access to your accounts is read-only (PSD2 account information): Finanzas can’t make payments.</p>
+  <p>This website exists only to take you back from your bank’s authorisation page to the app.</p>
+</article>
+<article lang="es">
+  <h1>Condiciones de uso</h1>
+  <p>Finanzas es software libre y de código abierto, ofrecido tal cual, sin garantía de ningún tipo.</p>
+  <p>Conectas tus propias cuentas con tus propias credenciales de Enable Banking, y eres responsable de ellas y de cumplir las condiciones de Enable Banking. El acceso a tus cuentas es de solo lectura (información de cuentas PSD2): Finanzas no puede hacer pagos.</p>
+  <p>Esta web solo sirve para devolverte a la app desde la página de autorización de tu banco.</p>
+</article>
+<article lang="fr">
+  <h1>Conditions d’utilisation</h1>
+  <p>Finanzas est un logiciel libre et open source, fourni tel quel, sans garantie d’aucune sorte.</p>
+  <p>Vous connectez vos propres comptes avec vos propres identifiants Enable Banking, et vous êtes responsable de ceux-ci et du respect des conditions d’Enable Banking. L’accès à vos comptes se fait en lecture seule (information sur les comptes DSP2) : Finanzas ne peut pas effectuer de paiements.</p>
+  <p>Ce site sert uniquement à vous ramener de la page d’autorisation de votre banque vers l’application.</p>
+</article>
+</div>
+<script src="/legal-lang.js"></script>
+</body>
+</html>

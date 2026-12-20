@@ -1,0 +1,1 @@
+CREATE INDEX `transactions_account_amount_idx` ON `transactions` (`account_id`,`amount_cents`);

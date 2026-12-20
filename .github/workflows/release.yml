@@ -1,0 +1,161 @@
+# Builds Finanzas for Windows, macOS and Linux and publishes them as one GitHub Release.
+#
+#   git tag v0.1.0 && git push origin v0.1.0   → release "Finanzas 0.1.0" with every installer
+#   Actions → Release → Run workflow           → test builds, installers only as workflow artifacts
+#
+# The app version comes from the tag, so package.json doesn't need bumping.
+# Nothing is code-signed: Windows shows a SmartScreen warning, macOS builds are ad-hoc signed
+# (System Settings → Privacy & Security → Open Anyway on first launch).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            dist: dist:win
+            files: Finanzas-Setup-*.exe
+            native: win-unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/win32-x64.node
+            migrations: win-unpacked/resources/drizzle
+            cache: |
+              ~/AppData/Local/electron/Cache
+              ~/AppData/Local/electron-builder/Cache
+          - name: macOS
+            os: macos-latest
+            dist: dist:mac
+            files: Finanzas-*-mac-*.*
+            native: mac-arm64/Finanzas.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/darwin-arm64.node
+            migrations: mac-arm64/Finanzas.app/Contents/Resources/drizzle
+            cache: |
+              ~/Library/Caches/electron
+              ~/Library/Caches/electron-builder
+          - name: Linux
+            os: ubuntu-latest
+            dist: dist:linux
+            files: Finanzas-*-linux-*.*
+            native: linux-unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/linux-x64.node
+            migrations: linux-unpacked/resources/drizzle
+            cache: |
+              ~/.cache/electron
+              ~/.cache/electron-builder
+    defaults:
+      run:
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    # Actions are pinned to a commit: a tag can be moved to other code, which would then build the installers.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1; pnpm version from package.json "packageManager"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Cache Electron downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.cache }}
+          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: electron-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test (on the system the build is for)
+        run: pnpm test
+
+      - name: Set version
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(node -p "require('./apps/desktop/package.json').version")-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Tag must look like v1.2.3 (got ${GITHUB_REF_NAME})"; exit 1
+          fi
+          node -e "const f='apps/desktop/package.json',p=require('./'+f);p.version='$VERSION';require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: pnpm --filter @finanzas/desktop ${{ matrix.dist }}
+
+      - name: Check the build
+        working-directory: apps/desktop/release/${{ steps.version.outputs.version }}
+        run: |
+          shopt -s nullglob
+          files=(${{ matrix.files }})
+          [ ${#files[@]} -gt 0 ] || { echo "::error::No installers found"; ls -R .; exit 1; }
+          test -f "${{ matrix.native }}" || { echo "::error::better-sqlite3 binary missing"; exit 1; }
+          test -f "${{ matrix.migrations }}/meta/_journal.json" || { echo "::error::migrations missing"; exit 1; }
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            test -f mac/Finanzas.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/darwin-x64.node || { echo "::error::Intel binary missing"; exit 1; }
+            codesign --verify --deep --strict mac-arm64/Finanzas.app
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' mac-arm64/Finanzas.app/Contents/Info.plist | grep -qx finanzas
+          fi
+          ls -la "${files[@]}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Finanzas-${{ steps.version.outputs.version }}-${{ matrix.name }}
+          path: apps/desktop/release/${{ steps.version.outputs.version }}/${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: dist
+          merge-multiple: true
+
+      # Copies without the version (Finanzas-mac-arm64.dmg, Finanzas-Setup.exe…), so the website's
+      # download pages can link to …/releases/latest/download/<name> and never change. The app's
+      # update check picks the versioned names.
+      - name: Add version-less copies
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for f in dist/*-"$V"*.exe dist/*-"$V"-*.dmg dist/*-"$V"-*.deb dist/*-"$V"-*.AppImage; do
+            [ -e "$f" ] || continue
+            cp "$f" "dist/$(basename "$f" | sed "s/-$V//")"
+          done
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la dist
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "Finanzas ${GITHUB_REF_NAME#v}" \
+            --generate-notes

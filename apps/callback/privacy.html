@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Finanzas · Privacy</title>
+  <style>
+    /* Finanzas tokens (same as the app); system font, nothing loaded from elsewhere. */
+    :root {
+      color-scheme: dark light;
+      --bg:#0D1220; --panel:#151B2B; --panel2:#1E2639; --line:#283149;
+      --text:#EDF0F7; --muted:#8E98AF; --accent:#7B93FF;
+      --ease-out:cubic-bezier(.23,1,.32,1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg:#F2F4F8; --panel:#FFFFFF; --panel2:#EDF0F5; --line:#DFE3EC; --text:#111726; --muted:#5A647B; --accent:#3D5AFE; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.7 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+    .page { max-width:680px; margin:0 auto; padding:28px 24px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:72px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; color:var(--text); text-decoration:none; font-weight:800; font-size:17px; letter-spacing:-.02em; }
+    .brand svg { width:30px; height:30px; display:block; }
+    .other { color:var(--muted); font-size:14px; font-weight:700; text-decoration:none; padding:10px 4px; }
+    article { animation:rise .5s var(--ease-out) both; }
+    h1 { margin:0 0 28px; font-size:clamp(32px, 6vw, 44px); line-height:1.1; font-weight:800; letter-spacing:-.035em; }
+    p { margin:0 0 18px; max-width:600px; color:color-mix(in srgb, var(--text) 82%, var(--muted)); }
+    p:first-of-type { font-size:18px; color:var(--text); }
+    @media (hover:hover) and (pointer:fine) { .other:hover, .brand:hover { color:var(--text); } }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+    [hidden] { display:none !important; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+    @media (prefers-reduced-motion: reduce) { article { animation:none; } }
+  </style>
+</head>
+<body>
+<div class="page">
+<header><a class="brand" href="/"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="40" y="40" width="944" height="944" rx="230" fill="#3D5AFE"/><rect x="271" y="469" width="85" height="283" rx="42.5" fill="#fff"/><rect x="412" y="355" width="85" height="397" rx="42.5" fill="#fff"/><rect x="554" y="525" width="85" height="227" rx="42.5" fill="#fff"/><rect x="696" y="270" width="85" height="482" rx="42.5" fill="#fff"/></svg>Finanzas</a><a class="other" href="/terms">Terms</a></header>
+<article lang="en">
+  <h1>Privacy</h1>
+  <p>Finanzas is an open-source desktop app. It downloads your bank data read-only through Enable Banking, using your own Enable Banking application, and stores it only on your computer. Nobody else receives it, including the people who make Finanzas.</p>
+  <p>If you turn on automatic investment prices, the app asks EODHD (eodhd.com) for them with your own EODHD key. EODHD sees which funds or shares you look up and your IP address, but never how many you hold or what they’re worth. For prices in other currencies, the app downloads exchange rates from the European Central Bank, which sees only the currency and your IP address.</p>
+  <p>This website only hosts the page your bank sends you back to after you authorise access. That page hands the one-time authorisation code in its address to the app on your computer. It doesn’t store the code or send it anywhere else.</p>
+  <p>The site’s other pages count visits with Cloudflare Web Analytics. It uses no cookies, doesn’t follow you across sites and builds no profile of you: it only reports totals, such as page views, the site you came from and your country. The page your bank sends you back to has no analytics at all. The hosting provider may keep standard technical logs.</p>
+</article>
+<article lang="es">
+  <h1>Privacidad</h1>
+  <p>Finanzas es una aplicación de escritorio de código abierto. Descarga tus datos bancarios en modo solo lectura a través de Enable Banking, con tu propia aplicación de Enable Banking, y los guarda únicamente en tu ordenador. Nadie más los recibe, tampoco quienes hacen Finanzas.</p>
+  <p>Si activas los precios automáticos de inversiones, la app los pide a EODHD (eodhd.com) con tu propia clave de EODHD. EODHD ve qué fondos o acciones consultas y tu dirección IP, pero nunca cuántas participaciones tienes ni cuánto valen. Para los precios en otras monedas, la app descarga los tipos de cambio del Banco Central Europeo, que solo ve la moneda y tu dirección IP.</p>
+  <p>Esta web solo aloja la página a la que te devuelve tu banco después de autorizar el acceso. Esa página pasa a la app de tu ordenador el código de autorización de un solo uso que lleva en la dirección. No lo guarda ni lo envía a ningún otro sitio.</p>
+  <p>Las demás páginas de la web cuentan las visitas con Cloudflare Web Analytics. No usa cookies, no te sigue entre sitios web ni crea un perfil tuyo: solo da totales, como las páginas vistas, la web de la que vienes y tu país. La página a la que te devuelve tu banco no tiene ninguna analítica. El proveedor de alojamiento puede guardar registros técnicos habituales.</p>
+</article>
+<article lang="fr">
+  <h1>Confidentialité</h1>
+  <p>Finanzas est une application de bureau open source. Elle télécharge vos données bancaires en lecture seule via Enable Banking, avec votre propre application Enable Banking, et les conserve uniquement sur votre ordinateur. Personne d’autre ne les reçoit, y compris les personnes qui développent Finanzas.</p>
+  <p>Si vous activez les prix automatiques des placements, l’application les demande à EODHD (eodhd.com) avec votre propre clé EODHD. EODHD voit quels fonds ou actions vous consultez et votre adresse IP, mais jamais combien de parts vous détenez ni leur valeur. Pour les prix en d’autres devises, l’application télécharge les taux de change de la Banque centrale européenne, qui ne voit que la devise et votre adresse IP.</p>
+  <p>Ce site héberge seulement la page vers laquelle votre banque vous renvoie après avoir autorisé l’accès. Cette page transmet à l’application sur votre ordinateur le code d’autorisation à usage unique présent dans son adresse. Elle ne le conserve pas et ne l’envoie nulle part ailleurs.</p>
+  <p>Les autres pages du site comptent les visites avec Cloudflare Web Analytics. Cet outil n’utilise pas de cookies, ne vous suit pas d’un site à l’autre et ne crée aucun profil : il ne fournit que des totaux, comme les pages vues, le site d’où vous venez et votre pays. La page vers laquelle votre banque vous renvoie n’a aucun outil d’analyse. L’hébergeur peut conserver des journaux techniques habituels.</p>
+</article>
+</div>
+<script src="/legal-lang.js"></script>
+</body>
+</html>

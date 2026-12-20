@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - apps/*
+
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+  electron: true
+  # electron-builder dependency for Squirrel installers; we build NSIS only.
+  electron-winstaller: false

@@ -1,0 +1,21 @@
+# Cloudflare Pages combines every rule a path matches, and two CSP headers both apply (the stricter
+# wins). So the CSP is set per path, never under /*.
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex, nofollow
+
+# The bank callback: inline only, nothing loaded from anywhere.
+/callback
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Legal pages: their language script is a file on this site (legal-lang.js).
+/privacy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/terms
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
